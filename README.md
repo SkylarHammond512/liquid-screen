@@ -15,6 +15,7 @@ My second monitor cracked during a move, and about a third of it is unusable. Ev
 - **Maximize and snap** stop at the edge of your box.
 - **True fullscreen** (F11, web video, borderless games) gets shrunk to fit the box.
 - **New windows** that open in the dead area get moved into the good part.
+- **The mouse skips the dead area.** With a second monitor next to the broken one, the mouse jumps straight from one to the other instead of getting lost under the crack.
 - **The dead area** is covered in black, so nothing distracting shows behind the crack.
 - **It remembers.** Your box is saved, and the app starts with Windows.
 
@@ -31,7 +32,7 @@ To update, run the new `install.bat`. It replaces the old version and keeps your
 
 ## Use
 
-Right-click the tray icon to redraw the box, pull stray windows out of the dead area, turn off the fullscreen part, stop it starting with Windows, or quit. **Ctrl+Alt+B** turns it off and on.
+Right-click the tray icon to redraw the box, pull stray windows out of the dead area, turn off the fullscreen or mouse part, stop it starting with Windows, or quit. **Ctrl+Alt+B** turns it off and on.
 
 ## Uninstall
 
@@ -46,6 +47,7 @@ It is written in C# with Windows Forms and calls the Windows API directly. It us
 - **Maximized windows:** black strips cover the dead area. Each one is registered with Windows as an app bar, the same way the taskbar reserves its space, so Windows keeps maximized windows out by itself.
 - **Fullscreen windows:** these ignore reserved space, so the app listens for windows that open, move or come to the front, and also checks every half second. When one covers the whole broken monitor, it gets resized to fit the box.
 - **Browsers:** a browser playing fullscreen video can override another program's resize. The app uses a flag (`SWP_NOSENDCHANGING`) that skips asking the window first.
+- **The mouse:** a low-level mouse hook sees each move before it happens. If the move would land in the dead area, the app puts the mouse on the other side instead. The hook runs on its own thread, so the mouse stays smooth when the rest of the app is busy.
 - **Knowing when to stop:** if a window keeps forcing itself back to full size, the app leaves it alone for a few seconds instead of fighting it.
 - **Finding the right monitor:** the box is saved as fractions of the screen along with the monitor's hardware ID, because names like `DISPLAY2` can swap after a restart.
 
@@ -53,6 +55,7 @@ It is written in C# with Windows Forms and calls the Windows API directly. It us
 | --- | --- |
 | `install.bat` | Builds the app, replaces any old version and starts it |
 | `src/App.cs` | The tray icon, and the code that keeps windows inside the box |
+| `src/Mouse.cs` | Makes the mouse jump over the dead area |
 | `src/Bar.cs` | The black strips over the dead area |
 | `src/Picker.cs` | The setup screen where you draw the box |
 | `src/Monitor.cs` | Finds the connected monitors |
@@ -63,7 +66,7 @@ It is written in C# with Windows Forms and calls the Windows API directly. It us
 
 - It handles one broken monitor at a time.
 - Games in *exclusive* fullscreen ignore it. Set them to borderless or windowed.
-- Programs running as administrator may not shrink in fullscreen.
+- Programs running as administrator may not shrink in fullscreen, and the mouse may not skip while one is in front.
 - A fullscreen window can fill the whole screen for a moment before it shrinks.
 - The taskbar on the broken monitor still runs under the crack. You can turn it off for that screen in the Windows taskbar settings.
 - If you plug the monitor into a different port, you may need to draw the box again.

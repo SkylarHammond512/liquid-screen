@@ -32,8 +32,8 @@ namespace LiquidScreen
         readonly Dictionary<IntPtr, List<DateTime>> tries = new Dictionary<IntPtr, List<DateTime>>();
         readonly uint taskbarCreated = Native.RegisterWindowMessage("TaskbarCreated");
         readonly uint myPid = (uint)Process.GetCurrentProcess().Id;
-        ToolStripMenuItem onItem, fsItem, startItem;
-        IntPtr monHandle; Rectangle monBounds; bool active;
+        ToolStripMenuItem onItem, fsItem, mouseItem, startItem;
+        IntPtr monHandle; Rectangle monBounds; bool active; MouseSkip mouse;
 
         public App()
         {
@@ -47,12 +47,13 @@ namespace LiquidScreen
             menu.Items.Add(new ToolStripSeparator());
             onItem = new ToolStripMenuItem("On  (Ctrl+Alt+B)", null, delegate { Toggle(); });
             fsItem = new ToolStripMenuItem("Also shrink true fullscreen (F11, video, borderless games)", null, delegate { cfg.Fullscreen = !cfg.Fullscreen; cfg.Save(); });
+            mouseItem = new ToolStripMenuItem("Mouse skips the dead area", null, delegate { cfg.Mouse = !cfg.Mouse; cfg.Save(); UpdateMouse(); });
             startItem = new ToolStripMenuItem("Start with Windows", null, delegate { SetStartup(!GetStartup()); });
-            menu.Items.Add(onItem); menu.Items.Add(fsItem); menu.Items.Add(startItem);
+            menu.Items.Add(onItem); menu.Items.Add(fsItem); menu.Items.Add(mouseItem); menu.Items.Add(startItem);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Copy log for troubleshooting", null, delegate { CopyLog(); });
             menu.Items.Add("Quit", null, delegate { Quit(); });
-            menu.Opening += delegate { onItem.Checked = cfg.On; fsItem.Checked = cfg.Fullscreen; startItem.Checked = GetStartup(); };
+            menu.Opening += delegate { onItem.Checked = cfg.On; fsItem.Checked = cfg.Fullscreen; mouseItem.Checked = cfg.Mouse; startItem.Checked = GetStartup(); };
             tray.ContextMenuStrip = menu; tray.Icon = MakeIcon(); tray.Text = "Liquid Screen"; tray.Visible = true;
             tray.DoubleClick += delegate { Setup(); };
 
@@ -88,6 +89,16 @@ namespace LiquidScreen
             active = false;
             foreach (Bar b in bars) b.Undock();
             bars.Clear();
+            UpdateMouse();
+        }
+        void UpdateMouse()
+        {
+            if (mouse != null) { mouse.Stop(); mouse = null; }
+            if (!active || !cfg.Mouse) return;
+            List<Rectangle> screens = new List<Rectangle>();
+            foreach (Mon m in Mon.All()) screens.Add(m.Bounds);
+            mouse = new MouseSkip(new MouseMap(monBounds, cfg.Good(monBounds), screens.ToArray()));
+            if (!mouse.Working) Log("mouse hook FAILED");
         }
         void Apply()
         {
@@ -104,6 +115,7 @@ namespace LiquidScreen
             if (g.Right < b.Right) bars.Add(new Bar(2, Rectangle.FromLTRB(g.Right, g.Top, b.Right, g.Bottom)));
             foreach (Bar x in bars) x.Dock_();
             active = bars.Count > 0;
+            UpdateMouse();
         }
         void Toggle() { if (pickers.Count > 0) return; cfg.On = !cfg.On; cfg.Save(); Apply(); }
 
@@ -220,7 +232,7 @@ namespace LiquidScreen
         void CopyLog()
         {
             StringBuilder sb = new StringBuilder("Liquid Screen v2 log\r\n");
-            sb.AppendLine("Windows " + Environment.OSVersion.Version + "  on=" + cfg.On + " active=" + active + " fullscreen=" + cfg.Fullscreen + " bars=" + bars.Count);
+            sb.AppendLine("Windows " + Environment.OSVersion.Version + "  on=" + cfg.On + " active=" + active + " fullscreen=" + cfg.Fullscreen + " mouse=" + (mouse != null && mouse.Working) + " bars=" + bars.Count);
             foreach (Mon m in Mon.All()) sb.AppendLine((m.Id == cfg.Monitor ? "* " : "  ") + "screen " + m.Bounds + " usable " + m.Work + (m.Id == cfg.Monitor ? " good " + cfg.Good(m.Bounds) : ""));
             Native.EnumWindowsProc cb = delegate(IntPtr h, IntPtr l)
             {

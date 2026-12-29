@@ -11,7 +11,7 @@ namespace LiquidScreen
     {
         public string Monitor = "";
         public double L = 0, T = 0, R = 1, B = 1;   // good area, as fractions of the monitor
-        public bool On = true, Fullscreen = true;
+        public bool On = true, Fullscreen = true, Mouse = true;
         public static string Dir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LiquidScreen"); } }
         static string FilePath { get { return Path.Combine(Dir, "config.txt"); } }
 
@@ -32,6 +32,7 @@ namespace LiquidScreen
                     else if (k == "bottom") c.B = Num(v);
                     else if (k == "on") c.On = v == "1";
                     else if (k == "fullscreen") c.Fullscreen = v == "1";
+                    else if (k == "mouse") c.Mouse = v == "1";
                 }
             }
             catch { return new Config(); }
@@ -44,7 +45,7 @@ namespace LiquidScreen
             Directory.CreateDirectory(Dir);
             File.WriteAllLines(FilePath, new string[] {
                 "monitor=" + Monitor, "left=" + Str(L), "top=" + Str(T), "right=" + Str(R), "bottom=" + Str(B),
-                "on=" + (On ? "1" : "0"), "fullscreen=" + (Fullscreen ? "1" : "0") });
+                "on=" + (On ? "1" : "0"), "fullscreen=" + (Fullscreen ? "1" : "0"), "mouse=" + (Mouse ? "1" : "0") });
         }
         public Rectangle Good(Rectangle m)
         {
