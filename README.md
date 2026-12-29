@@ -76,8 +76,6 @@ Nothing is sent anywhere. Settings stay in a text file on your PC. The troublesh
 
 I came up with the idea, decided how it should work, and tested it on my own broken monitor. The code was written with AI coding tools (Claude). One example of how that went: the first version didn't hold YouTube fullscreen in Opera GX. I found and reported the problem, and the browser fix above came out of it.
 
-The app was called ScreenFence before it was Liquid Screen, so the installer still moves settings over from the old name.
-
 ## License
 
 [MIT](LICENSE)

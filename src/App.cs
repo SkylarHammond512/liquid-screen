@@ -67,9 +67,6 @@ namespace LiquidScreen
             foreach (uint ev in new uint[] { 0x0003, 0x8002, 0x800B })   // foreground, show, move/resize
                 hooks.Add(Native.SetWinEventHook(ev, ev, IntPtr.Zero, hookProc, 0, 0, 0));
 
-            // Carry the start-with-Windows setting over from the old name.
-            using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RunKey))
-                if (k.GetValue("ScreenFence") != null) { SetStartup(true); k.DeleteValue("ScreenFence", false); }
             if (cfg.Monitor == "") { SetStartup(true); Setup(); } else Apply();
         }
         protected override void SetVisibleCore(bool value) { base.SetVisibleCore(false); }

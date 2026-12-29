@@ -22,17 +22,10 @@ if exist "%DIR%\LiquidScreen.exe" echo  Replacing the old version. Your saved bo
 set TRIES=0
 :remove
 taskkill /f /im LiquidScreen.exe >nul 2>nul
-taskkill /f /im ScreenFence.exe >nul 2>nul
 ping -n 2 127.0.0.1 >nul
 if exist "%DIR%\LiquidScreen.exe" del /f /q "%DIR%\LiquidScreen.exe" >nul 2>nul
 set /a TRIES+=1
 if exist "%DIR%\LiquidScreen.exe" if %TRIES% LSS 6 goto remove
-rem Move over from the old name, ScreenFence: keep the saved box, remove the old copy.
-set "OLD=%LOCALAPPDATA%\ScreenFence"
-if exist "%OLD%\config.txt" if not exist "%DIR%\config.txt" copy /y "%OLD%\config.txt" "%DIR%\config.txt" >nul
-if exist "%DIR%\config.txt" if exist "%OLD%\config.txt" del /q "%OLD%\config.txt"
-if exist "%OLD%\ScreenFence.exe" del /f /q "%OLD%\ScreenFence.exe" >nul 2>nul
-if exist "%OLD%" rd "%OLD%" >nul 2>nul
 "%CSC%" /nologo /optimize /target:winexe /out:"%DIR%\LiquidScreen.exe" /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll "%~dp0src\*.cs"
 if errorlevel 1 (
   echo.
