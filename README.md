@@ -2,9 +2,9 @@
 
 A small Windows tray app that lets you keep using a monitor with a cracked or dead area. You draw a box around the part that still works, and maximized and fullscreen windows stay inside it.
 
-<!-- SCREENSHOT: save a picture as docs/screenshot.png, then delete this line and the two arrows around the next one.
-![Liquid Screen keeping a window inside the good part of a cracked monitor](docs/screenshot.png)
--->
+![A cracked monitor with a fullscreen video fitted into the part that still works](docs/screenshot.jpg)
+
+*My cracked monitor, playing a fullscreen video. The video stops where the good part of the screen does.*
 
 ## Why I made it
 
@@ -77,3 +77,7 @@ Nothing is sent anywhere. Settings stay in a text file on your PC. The troublesh
 I came up with the idea, decided how it should work, and tested it on my own broken monitor. The code was written with AI coding tools (Claude). One example of how that went: the first version didn't hold YouTube fullscreen in Opera GX. I found and reported the problem, and the browser fix above came out of it.
 
 The app was called ScreenFence before it was Liquid Screen, so the installer still moves settings over from the old name.
+
+## License
+
+[MIT](LICENSE)
