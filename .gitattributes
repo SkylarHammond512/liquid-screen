@@ -1,0 +1,3 @@
+# Windows batch files need CRLF line endings, so store them exactly as they are
+*.bat -text
+*.cs text
